@@ -11,7 +11,7 @@ export interface User extends Document
 
 const UserSchema = new Schema<User>({
     name: { type: String, required: true },
-    hash: { type: String, required: true },
+    hash: { type: String, required: false },
     email: { type: String, required: true, unique: true },
     posts: [{ type: Types.ObjectId, ref: "posts" }]
 });

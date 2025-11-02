@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 
+/** Função responsável por realizar a conexão do servidor ao banco de dados. */
 export default async function connection(): Promise<void>
 {
     try

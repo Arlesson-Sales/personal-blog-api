@@ -4,12 +4,9 @@ import usersRoutes from "./routers/users-routes.ts"
 
 const server: Express = express();
 
+server.use(express.urlencoded({ extended: true }));
 server.use(express.json());
 server.use(usersRoutes);
-
-server.get("/", (request: Request, response: Response): void => {
-    response.status(200).json({ message: "everything ok!" });
-});
 
 server.listen(process.env.PORT, (error: Error | undefined): void => {
     if (!error)
