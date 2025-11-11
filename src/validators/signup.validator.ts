@@ -1,4 +1,4 @@
-import UserModel from "../database/schemas/User.ts"
+import UserModel from "../models/User.model.ts"
 
 /** Dados de um usuário para validação. */
 export interface UserData
@@ -21,14 +21,13 @@ export interface ValidationResponse
  * Faz a validação se a string passada esta no formato de senha espeficificado na definição da função, oito caracteres, números, letras minusculas e menusculas.
  * @param password Texto contento a senha passada.
  */
-export function validatePassword(password: string): ValidationResponse
+export function validatePassword(password: string): boolean
 {
-    if (!/[A-Za-z\d@$!%*?&]{8,}$/.test(password)) return { ok: false, message: "a senha deve conter no minimo 8 characteres" };
-    if (!/(?=.*[a-z])/.test(password))            return { ok: false, message: "a senha deve possuir letras minusculas" };
-    if (!/(?=.*[A-Z])/.test(password))            return { ok: false, message: "a senha deve possuir letras maiusculas" };
-    if (!/(?=.*\d)/.test(password))               return { ok: false, message: "a senha deve conter números" };
-
-    return { ok: true, message: "senha valida" };
+    if (!/[A-Za-z\d@$!%*?&]{8,}$/.test(password)) throw new Error("password must contain at least 8 characters.");
+    if (!/(?=.*[a-z])/.test(password))            throw new Error("password must contain lowercase letters.");
+    if (!/(?=.*[A-Z])/.test(password))            throw new Error("password must contain uppercase letters.");
+    if (!/(?=.*\d)/.test(password))               throw new Error("password must contain numbers.");
+    return true;
 }
 
 /**
@@ -44,10 +43,12 @@ export function validateEmail(email: string): boolean
  * Recebe como argumento um objeto contento os dados do usuário que deseja se cadastrar, com isso faz a validação de cada um deles retornando um objeto informando se a validação ocorreu com sucesso ou não.
  * @param userData Referência ao objeto de dados do usuário.
  */
-export async function validateNewUser(userData: UserData): Promise<ValidationResponse>
+export async function validateSignup(userData: UserData): Promise<boolean>
 {
-    if (!validateEmail(userData.email))                     return { ok: false, message: "o email não está num formato valido" };
-    if (await UserModel.findOne({ name: userData.name }))   return { ok: false, message: "o nome de usuário já esta sendo usado." };
-    if (await UserModel.findOne({ email: userData.email })) return { ok: false, message: "o email já está sendo usado" };
-    return validatePassword(userData.password);
+    validatePassword(userData.password); //Validando a senha.
+
+    if (!validateEmail(userData.email))                     throw new Error("email is not in a valid format.");
+    if (await UserModel.findOne({ name: userData.name }))   throw new Error("username is already in use.");
+    if (await UserModel.findOne({ email: userData.email })) throw new Error("email is already in use.");
+    return true;
 }
